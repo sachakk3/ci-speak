@@ -9,6 +9,7 @@
 - [`data-model.md`](docs/architecture/data-model.md) — модель данных: «паспорт узла», контент сценариев и доменные сущности.
 - [`sequence.md`](docs/architecture/sequence.md) — диаграммы последовательности: узел, анализ речи, вход, оплата.
 - [`decisions.md`](docs/architecture/decisions.md) — журнал решений (ADR): контекст, альтернативы, решение, следствия.
+- [`tech-stack.md`](docs/architecture/tech-stack.md) — сводный стек по компонентам (языки, фреймворки, инфра).
 - [`plantuml/`](docs/architecture/plantuml) — те же диаграммы в формате PlantUML (C4-PlantUML).
 
 ## Ключевые принципы
