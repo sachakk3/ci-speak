@@ -1,0 +1,29 @@
+@startuml c4-context
+!include <C4/C4_Context>
+
+title Контекстная диаграмма (L1) — платформа CI–Speak
+
+Person(learner, "Ученик", "Взрослый, изучает язык до разговорного B1")
+Person(editor, "Редактор / лингвист", "Создаёт и проверяет сценарии и аудио")
+Person(admin, "Администратор / аналитик", "Смотрит статистику сервиса")
+
+System(platform, "Платформа CI–Speak", "Видео + сценарные диалоги + оценка речи + прогресс")
+
+System_Ext(keycloak, "Keycloak", "Провайдер идентичности (OIDC)")
+System_Ext(kinescope, "Kinescope", "Видеоплатформа, анти-скачивание")
+System_Ext(storage, "S3 + CDN", "Хранение и доставка медиа")
+System_Ext(payments, "Платёжные провайдеры", "Эквайринг, подписки, рассрочка")
+System_Ext(llm, "LLM-провайдер", "Черновики контента (только производство)")
+System_Ext(comms, "Email / SMS", "Уведомления")
+
+Rel(learner, platform, "Учится, говорит, смотрит прогресс", "HTTPS")
+Rel(editor, platform, "Готовит и публикует контент", "HTTPS")
+Rel(admin, platform, "Смотрит статистику", "HTTPS")
+Rel(platform, keycloak, "Аутентификация", "OIDC")
+Rel(platform, kinescope, "Видео", "signed HLS")
+Rel(platform, storage, "Медиа", "S3 / CDN")
+Rel(platform, payments, "Платежи и вебхуки", "HTTPS")
+Rel(platform, llm, "Генерация черновиков (офлайн)", "HTTPS")
+Rel(platform, comms, "Уведомления", "HTTPS")
+
+@enduml

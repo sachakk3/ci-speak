@@ -1,0 +1,52 @@
+@startuml c4-components-core
+!include <C4/C4_Component>
+
+title Компонентная диаграмма (L3) — ядро первого инкремента
+
+Container_Boundary(learnerApp, "Веб-клиент ученика (Angular)") {
+    Component(authc, "Auth (OIDC PKCE)", "Компонент", "Вход через Keycloak")
+    Component(player, "Плеер урока", "Компонент", "Видео + аудио реплик")
+    Component(recorder, "Запись речи", "Компонент", "Микрофон, загрузка аудио")
+    Component(dialogUI, "UI диалога", "Компонент", "Реплики, ветки, обратная связь")
+    Component(dash, "Дашборд прогресса", "Компонент", "Learning Time, Verified Skills")
+}
+
+Container_Boundary(backend, "Backend API (модульный монолит)") {
+    Component(catalog, "Каталог сценариев", "Модуль", "Версионированные сценарии")
+    Component(dialogue, "Диалоговый движок", "Модуль", "Автомат состояний, выбор ветки, сессия")
+    Component(intent, "Определение намерения", "Модуль", "Текст → интент узла")
+    Component(scoring, "Педагогическое решение", "Модуль", "Оценка → решение")
+    Component(progress, "Прогресс", "Модуль", "События, агрегаты, 4 состояния")
+    Component(accounts, "Аккаунты", "Модуль", "Профиль-минимум, sub Keycloak")
+    Component(paymentsMod, "Платежи", "Модуль", "Подписки, вебхуки, рассрочка, план платежей")
+    Component(media, "Media/Token", "Модуль", "Подписанные ссылки")
+    Component(adminApi, "Admin/Content API", "Модуль", "Пайплайн публикации, валидация")
+    Component(speechClient, "Клиент анализа речи", "Модуль", "Вызов сервиса анализа")
+}
+
+Container_Boundary(speech, "Сервис анализа речи (Python)") {
+    Component(asr, "ASR-адаптер", "Sherpa-ONNX / whisper.cpp / Vosk", "Какие слова произнесены")
+    Component(align, "Выравнивание (MFA)", "Montreal Forced Aligner", "Тайминги слов/фонем")
+    Component(phon, "Фонетический анализ", "Модуль", "Звуки, ударение, ритм")
+    Component(intel, "Оценка понятности", "Модуль", "Ошибка / неуверенно / успех")
+}
+
+Rel(dialogue, catalog, "Загружает узлы")
+Rel(dialogue, speechClient, "Передаёт аудио")
+Rel(speechClient, asr, "Распознать", "gRPC / HTTP")
+Rel(asr, align, "Текст + аудио")
+Rel(align, phon, "Фонемы")
+Rel(phon, intel, "Признаки")
+Rel(dialogue, intent, "Распознанный текст")
+Rel(intent, scoring, "Намерение + параметры")
+Rel(intel, scoring, "Понятность")
+Rel(scoring, dialogue, "Решение")
+Rel(dialogue, progress, "Событие прохождения")
+Rel(progress, media, "Доступ к контенту")
+Rel(accounts, progress, "Идентификация")
+Rel(dialogUI, recorder, "Запись ответа")
+Rel(dialogUI, player, "Воспроизведение")
+Rel(dialogUI, dash, "Прогресс")
+Rel(authc, dialogUI, "Токен доступа")
+
+@enduml

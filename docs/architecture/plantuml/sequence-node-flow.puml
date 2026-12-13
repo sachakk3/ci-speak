@@ -1,0 +1,27 @@
+@startuml sequence-node-flow
+autonumber
+title Прохождение разговорного узла
+actor "Ученик (Angular)" as L
+participant "Backend API" as B
+participant "Диалоговый движок" as D
+participant "Сервис анализа речи" as S
+participant "S3: user-recordings" as M
+participant "Прогресс" as P
+
+L -> B : GET /session/{id}/node
+B -> D : получить текущий узел
+D -> D : выбрать ветку по состоянию
+D --> B : узел (реплика, аудио)
+B --> L : узел + presigned URL
+L -> L : воспроизвести реплику
+L -> L : записать ответ
+L -> M : PUT аудио (presigned)
+L -> B : POST /session/{id}/answer
+B -> S : analyze(audio, mode, node_context)
+S --> B : words, phonetics, verdict
+B -> D : текст + фонетика
+D -> D : интент + пед. решение
+D -> P : событие прохождения
+D --> B : следующая ветка + фидбэк
+B --> L : следующая реплика
+@enduml

@@ -1,0 +1,48 @@
+@startuml c4-containers
+!include <C4/C4_Container>
+
+title Контейнерная диаграмма (L2) — платформа CI–Speak
+
+Person(learner, "Ученик", "Изучает английский, A1")
+Person(editor, "Редактор / лингвист", "Создаёт и проверяет контент")
+
+System_Boundary(platform, "Платформа CI–Speak") {
+    Container(learnerApp, "Веб-клиент ученика", "Angular SPA", "Видео, диалог, запись речи, прогресс")
+    Container(adminApp, "Панель контента", "Angular SPA", "Редактор сценариев, ревью, публикация")
+    Container(backend, "Backend API", "Модульный монолит", "Сценарии, движок, прогресс, аккаунты, платежи, Admin API, Media/Token")
+    Container(speech, "Сервис анализа речи", "Python", "ASR + MFA + фонетика + понятность")
+    Container(scheduler, "Воркер повторений", "Планировщик", "Отложенные проверки навыков")
+    ContainerDb(db, "PostgreSQL", "СУБД", "Пользователи, прогресс, платежи, сессии, сценарии (JSONB)")
+    Container(contentBucket, "S3: content", "Object storage", "Эталонные аудио; через CDN")
+    Container(userBucket, "S3: user-recordings", "Object storage", "Записи учеников; приватно, короткий retention")
+    Container(datasetBucket, "S3: consented-dataset", "Object storage", "Записи по согласию на улучшение моделей")
+}
+
+System_Ext(keycloak, "Keycloak (IdP)", "OIDC, соцвходы, токены")
+System_Ext(kinescope, "Kinescope", "Видеоплатформа, анти-скачивание")
+System_Ext(cdn, "CDN", "Токенизированная доставка аудио")
+System_Ext(payments, "Платёжные провайдеры", "YooKassa/CloudPayments, BNPL")
+System_Ext(llm, "LLM-провайдер", "Черновики контента (авторство)")
+System_Ext(comms, "Email / SMS", "Уведомления")
+
+Rel(learner, learnerApp, "Использует", "HTTPS")
+Rel(learner, keycloak, "Вход", "OIDC PKCE")
+Rel(learnerApp, backend, "REST", "JSON / JWT")
+Rel(learnerApp, kinescope, "Поток видео", "signed HLS")
+Rel(learnerApp, cdn, "Аудио реплик", "presigned URL")
+Rel(learnerApp, userBucket, "Загрузка записи", "presigned PUT")
+Rel(editor, adminApp, "Работает", "HTTPS")
+Rel(adminApp, backend, "Admin API", "JSON / JWT")
+Rel(adminApp, llm, "Генерация черновиков", "HTTPS")
+Rel(backend, keycloak, "Проверка токенов", "OIDC")
+Rel(backend, speech, "Анализ аудио", "gRPC / HTTP")
+Rel(backend, db, "Чтение/запись", "SQL")
+Rel(backend, contentBucket, "Чтение контента", "S3")
+Rel(backend, payments, "Платежи и вебхуки", "HTTPS")
+Rel(backend, comms, "Уведомления", "HTTPS")
+Rel(speech, userBucket, "Чтение записей", "S3")
+Rel(speech, datasetBucket, "Датасеты", "S3")
+Rel(scheduler, backend, "Создание повторений", "внутренний")
+Rel(cdn, contentBucket, "Origin pull", "S3")
+
+@enduml

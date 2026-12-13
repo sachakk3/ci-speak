@@ -1,0 +1,27 @@
+@startuml c4-components-speech
+!include <C4/C4_Component>
+
+title L3b — сервис анализа речи (внутренние компоненты)
+
+Container_Boundary(speech, "Сервис анализа речи (Python)") {
+    Component(api, "API анализа", "gRPC / HTTP", "Аудио + контекст узла → результат")
+    Component(pre, "Препроцессинг аудио", "Модуль", "Ресемплинг, шумоподавление, VAD")
+    Component(models, "Реестр моделей", "Модуль", "Выбор ASR-модели по языку")
+    Component(asr, "ASR-адаптер", "Sherpa-ONNX / whisper.cpp / Vosk", "Какие слова произнесены")
+    Component(align, "Выравнивание (MFA)", "Montreal Forced Aligner", "Тайминги слов/фонем")
+    Component(phon, "Фонетический анализ", "Модуль", "Звуки, ударение, ритм")
+    Component(mode, "Профиль режима", "Модуль", "Повтор vs свободный ответ")
+    Component(intel, "Оценка понятности", "Модуль", "Ошибка / неуверенно / успех")
+}
+
+Rel(api, pre, "Сырое аудио")
+Rel(models, asr, "Модель по языку")
+Rel(pre, asr, "Нормализованное аудио")
+Rel(asr, align, "Слова + тайминги")
+Rel(align, phon, "Фонемные сегменты")
+Rel(asr, intel, "Текст")
+Rel(phon, intel, "Фонетические признаки")
+Rel(mode, intel, "Критерии успеха")
+Rel(intel, api, "Результат анализа")
+
+@enduml
