@@ -4,7 +4,7 @@
 title L3b — сервис анализа речи (внутренние компоненты)
 
 Container_Boundary(speech, "Сервис анализа речи (Python)") {
-    Component(api, "API анализа", "gRPC / HTTP", "Аудио + контекст узла → результат")
+    Component(api, "API анализа", "gRPC", "audio_ref + контекст узла → результат")
     Component(pre, "Препроцессинг аудио", "Модуль", "Ресемплинг, шумоподавление, VAD")
     Component(models, "Реестр моделей", "Модуль", "Выбор ASR-модели по языку")
     Component(asr, "ASR-адаптер", "Sherpa-ONNX / whisper.cpp / Vosk", "Какие слова произнесены")

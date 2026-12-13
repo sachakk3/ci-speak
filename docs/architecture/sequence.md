@@ -23,7 +23,7 @@ sequenceDiagram
     L->>L: записать ответ (микрофон)
     L->>M: PUT аудио (presigned)
     L->>B: POST /session/{id}/answer {audio_ref}
-    B->>S: analyze(audio, target_language, mode, node_context)
+    B->>S: analyze(audio_ref, target_language, mode, node_context)
     S-->>B: words, alignment, phonetics, verdict (3 состояния)
     B->>D: распознанный текст + фонетика
     D->>R: интент из allowed_intents + out_of_scope + confidence
@@ -55,7 +55,7 @@ sequenceDiagram
     participant Ph as Фонетика
     participant In as Оценка понятности
 
-    B->>A: analyze(audio, node_context, mode)
+    B->>A: analyze(audio_ref, node_context, mode)
     A->>Pre: нормализовать аудио
     Pre->>ASR: аудио + модель(target_language)
     ASR-->>A: слова + тайминги

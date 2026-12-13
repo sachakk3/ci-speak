@@ -19,7 +19,7 @@ L -> L : воспроизвести реплику
 L -> L : записать ответ
 L -> M : PUT аудио (presigned)
 L -> B : POST /session/{id}/answer
-B -> S : analyze(audio, mode, node_context)
+B -> S : analyze(audio_ref, mode, node_context)
 S --> B : words, phonetics, verdict
 B -> D : текст + фонетика
 D -> R : интент + выбор реплики (structured)

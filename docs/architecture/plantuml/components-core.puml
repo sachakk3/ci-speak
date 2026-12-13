@@ -37,8 +37,8 @@ System_Ext(llmRuntime, "LLM-провайдер (рантайм)", "YandexGPT / G
 System_Ext(tts, "TTS-провайдер", "Синтез речи")
 
 Rel(dialogue, catalog, "Загружает узлы")
-Rel(dialogue, speechClient, "Передаёт аудио")
-Rel(speechClient, asr, "Распознать", "gRPC / HTTP")
+Rel(dialogue, speechClient, "Передаёт audio_ref")
+Rel(speechClient, asr, "Распознать", "gRPC")
 Rel(asr, align, "Текст + аудио")
 Rel(align, phon, "Фонемы")
 Rel(phon, intel, "Признаки")
