@@ -22,6 +22,8 @@ Container_Boundary(backend, "Backend API (модульный монолит)") {
     Component(media, "Media/Token", "Модуль", "Подписанные ссылки")
     Component(adminApi, "Admin/Content API", "Модуль", "Пайплайн публикации, валидация")
     Component(speechClient, "Клиент анализа речи", "Модуль", "Вызов сервиса анализа")
+    Component(realizer, "Реализатор реплики", "Модуль", "Constrained realization: выбор → перефразировка → валидация → fallback")
+    Component(modelClient, "Клиент LLM/TTS", "Адаптер", "Вызов LLM (рантайм) и TTS за адаптером")
 }
 
 Container_Boundary(speech, "Сервис анализа речи (Python)") {
@@ -30,6 +32,9 @@ Container_Boundary(speech, "Сервис анализа речи (Python)") {
     Component(phon, "Фонетический анализ", "Модуль", "Звуки, ударение, ритм")
     Component(intel, "Оценка понятности", "Модуль", "Ошибка / неуверенно / успех")
 }
+
+System_Ext(llmRuntime, "LLM-провайдер (рантайм)", "YandexGPT / GigaChat")
+System_Ext(tts, "TTS-провайдер", "Синтез речи")
 
 Rel(dialogue, catalog, "Загружает узлы")
 Rel(dialogue, speechClient, "Передаёт аудио")
@@ -41,6 +46,12 @@ Rel(dialogue, intent, "Распознанный текст")
 Rel(intent, scoring, "Намерение + параметры")
 Rel(intel, scoring, "Понятность")
 Rel(scoring, dialogue, "Решение")
+Rel(intent, modelClient, "Классификация интента")
+Rel(dialogue, realizer, "Выбранная реплика")
+Rel(realizer, modelClient, "Перефразировка")
+Rel(modelClient, llmRuntime, "Реализация + интент", "HTTPS (текст)")
+Rel(modelClient, tts, "Синтез речи", "HTTPS")
+Rel(realizer, dialogue, "Реплика или fallback")
 Rel(dialogue, progress, "Событие прохождения")
 Rel(progress, media, "Доступ к контенту")
 Rel(accounts, progress, "Идентификация")

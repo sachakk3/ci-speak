@@ -9,13 +9,15 @@ sequenceDiagram
     participant B as Backend API
     participant D as Диалоговый движок
     participant S as Сервис анализа речи
+    participant R as LLM-рантайм (реализатор)
+    participant T as TTS-рантайм
     participant M as S3 (user-recordings)
     participant P as Прогресс
 
     L->>B: GET /session/{id}/node
     B->>D: получить текущий узел
     D->>D: выбрать ветку по состоянию
-    D-->>B: узел (реплика, аудио-ссылка)
+    D-->>B: узел (авторская реплика, аудио-ссылка)
     B-->>L: узел + presigned URL аудио
     L->>L: воспроизвести эталонную реплику
     L->>L: записать ответ (микрофон)
@@ -24,11 +26,21 @@ sequenceDiagram
     B->>S: analyze(audio, target_language, mode, node_context)
     S-->>B: words, alignment, phonetics, verdict (3 состояния)
     B->>D: распознанный текст + фонетика
-    D->>D: определить намерение и пед. решение
+    D->>R: интент из allowed_intents + out_of_scope + confidence
+    R-->>D: structured output (intent, confidence)
+    D->>D: пед. решение (подходит / неясно / ошибка)
+    D->>D: выбрать авторскую реплику следующей ветки
+    D->>R: реализовать реплику (choice_id ∈ allowed, paraphrase)
+    R-->>D: paraphrase | fallback к дословной реплике
+    D->>T: синтез речи (текст реплики)
+    T-->>D: аудио ответа
     D->>P: записать событие прохождения
-    D-->>B: следующая ветка + обратная связь
-    B-->>L: следующая реплика + фидбэк
+    D-->>B: следующая ветка + аудио + обратная связь
+    B-->>L: следующая реплика (аудио) + фидбэк
 ```
+
+> Реплику **выбирает** сценарный движок; LLM-рантайм **реализует** её (constrained realization) и классифицирует интент.
+> При провале валидации — **fallback** к дословной авторской реплике (без отрицательной оценки для ученика). Свободной генерации нет (ADR-018); голос — TTS за адаптером (ADR-019).
 
 ## 2. Анализ речи (внутренний конвейер)
 

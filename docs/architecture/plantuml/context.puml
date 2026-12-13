@@ -14,6 +14,8 @@ System_Ext(kinescope, "Kinescope", "Видеоплатформа, анти-ск�
 System_Ext(storage, "S3 + CDN", "Хранение и доставка медиа")
 System_Ext(payments, "Платёжные провайдеры", "Эквайринг, подписки, рассрочка")
 System_Ext(llm, "LLM-провайдер", "Черновики контента (только производство)")
+System_Ext(llmRuntime, "LLM-провайдер (рантайм)", "Реализация реплик + интент; YandexGPT/GigaChat")
+System_Ext(tts, "TTS-провайдер", "Синтез речи реплик бармена")
 System_Ext(comms, "Email / SMS", "Уведомления")
 
 Rel(learner, platform, "Учится, говорит, смотрит прогресс", "HTTPS")
@@ -24,6 +26,8 @@ Rel(platform, kinescope, "Видео", "signed HLS")
 Rel(platform, storage, "Медиа", "S3 / CDN")
 Rel(platform, payments, "Платежи и вебхуки", "HTTPS")
 Rel(platform, llm, "Генерация черновиков (офлайн)", "HTTPS")
+Rel(platform, llmRuntime, "Реализация реплик + интент (текст)", "HTTPS")
+Rel(platform, tts, "Синтез речи реплик", "HTTPS")
 Rel(platform, comms, "Уведомления", "HTTPS")
 
 @enduml

@@ -5,6 +5,8 @@ actor "Ученик (Angular)" as L
 participant "Backend API" as B
 participant "Диалоговый движок" as D
 participant "Сервис анализа речи" as S
+participant "LLM-рантайм (реализатор)" as R
+participant "TTS-рантайм" as T
 participant "S3: user-recordings" as M
 participant "Прогресс" as P
 
@@ -20,8 +22,12 @@ L -> B : POST /session/{id}/answer
 B -> S : analyze(audio, mode, node_context)
 S --> B : words, phonetics, verdict
 B -> D : текст + фонетика
-D -> D : интент + пед. решение
+D -> R : интент + выбор реплики (structured)
+R --> D : intent | paraphrase | fallback
+D -> D : пед. решение
+D -> T : синтез речи
+T --> D : аудио
 D -> P : событие прохождения
-D --> B : следующая ветка + фидбэк
+D --> B : следующая ветка + аудио
 B --> L : следующая реплика
 @enduml
